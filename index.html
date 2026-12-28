@@ -243,13 +243,15 @@
   .certs strong { display:block; font-weight:600; color:var(--azul); margin-bottom:4px; }
   html.oscuro .certs strong { color:#8b9bff; }
   .tecno { width:100%; max-width:none; margin:0; overflow:hidden; background:#e4e5e7; color:#55585f; padding:16px 0; }
-  .tecno div { display:flex; width:max-content; animation:correr 45s linear infinite; }
+  .tecno div { display:flex; width:max-content; will-change:transform; }
+  .tecno { cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+  .tecno.arrastrando { cursor:grabbing; }
   .tecno ul { display:flex; list-style:none; margin:0; padding:0; }
   .tecno li { display:flex; align-items:center; gap:9px; white-space:nowrap; font-size:15px; font-weight:500; }
   .tecno i { width:22px; height:22px; background:currentColor; -webkit-mask:var(--logo) center/contain no-repeat; mask:var(--logo) center/contain no-repeat; }
   .tecno li::after { content:'•'; margin:0 22px; opacity:.45; }
   html.oscuro .tecno { background:#26282e; color:#b4b7be; }
-  @media (prefers-reduced-motion:reduce) { .tecno div { animation:none; flex-wrap:wrap; width:auto; justify-content:center; row-gap:6px; } .tecno ul { flex-wrap:wrap; justify-content:center; row-gap:6px; } .tecno ul[aria-hidden] { display:none; } }
+  @media (prefers-reduced-motion:reduce) { .tecno div { transform:none !important; flex-wrap:wrap; width:auto; justify-content:center; row-gap:6px; } .tecno ul { flex-wrap:wrap; justify-content:center; row-gap:6px; } .tecno ul[aria-hidden] { display:none; } }
 </style>
 </head>
 <body>
@@ -804,6 +806,46 @@ render.setAnimationLoop(t => {
   new MutationObserver(ms => ms.forEach(m => m.type === 'characterData' ? texto(m.target) : m.addedNodes.forEach(traducir)))
     .observe(document.body, { subtree: true, childList: true, characterData: true });
   aplicar();
+})();
+</script>
+<script>
+(() => {
+  const s = document.querySelector('.tecno'), tira = s.firstElementChild;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  let x = 0, antes = performance.now(), desde = null, impulso = 0, ultimo = 0;
+  const pintar = () => {
+    const mitad = tira.scrollWidth / 2;
+    if (mitad) x = ((x % mitad) - mitad) % mitad;
+    tira.style.transform = 'translateX(' + x + 'px)';
+  };
+  s.addEventListener('pointerdown', e => {
+    if (quieto.matches || e.button) return;
+    desde = e.clientX; impulso = 0; ultimo = performance.now();
+    s.setPointerCapture(e.pointerId); s.classList.add('arrastrando');
+  });
+  s.addEventListener('pointermove', e => {
+    if (desde === null) return;
+    const d = e.clientX - desde, t = performance.now();
+    desde = e.clientX; x += d;
+    impulso = d / Math.max(t - ultimo, 8) * 1000; ultimo = t;
+    pintar();
+  });
+  const soltar = () => {
+    if (performance.now() - ultimo > 80) impulso = 0;
+    desde = null; s.classList.remove('arrastrando');
+  };
+  s.addEventListener('pointerup', soltar);
+  s.addEventListener('pointercancel', soltar);
+  const paso = t => {
+    const dt = Math.min((t - antes) / 1000, .05); antes = t;
+    if (desde === null && !quieto.matches) {
+      x += (impulso - tira.scrollWidth / 90) * dt;
+      impulso *= Math.pow(.05, dt);
+      pintar();
+    }
+    requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
 })();
 </script>
 </body>
