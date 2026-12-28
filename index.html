@@ -532,10 +532,13 @@ const alInclinar = e => {
 };
 const sensor = () => addEventListener('deviceorientation', alInclinar);
 if (window.DeviceOrientationEvent) {
+  sensor();
+  // iPhone solo entrega datos tras dar permiso con un toque
   if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-    // iPhone solo da el permiso despues de un toque
-    addEventListener('click', () => DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') sensor(); }).catch(() => {}), { once: true, capture: true });
-  } else sensor();
+    addEventListener('click', () => DeviceOrientationEvent.requestPermission().then(r => {
+      if (r === 'granted') { removeEventListener('deviceorientation', alInclinar); sensor(); }
+    }).catch(() => {}), { once: true, capture: true });
+  }
 }
 const mover = () => {
   if (quietud.matches) return;
