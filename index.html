@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>try { if (localStorage.getItem('tema') === 'oscuro') document.documentElement.classList.add('oscuro'); } catch {}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diego Almeyda — Full Stack Developer y QA Automation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap">
+<style>
+  :root { --tinta:#1c1d20; --gris:#999d9e; --fondo:#fff; --azul:#455ce9; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Inter Tight',system-ui,sans-serif; color:var(--tinta); background:var(--fondo); line-height:1.6; }
+  a { color:inherit; text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .portada { position:relative; height:100vh; min-height:560px; overflow:hidden; background:var(--gris); color:#fff; }
+  nav { position:absolute; inset:0 0 auto; z-index:3; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:28px 4vw; color:var(--tinta); font-weight:500; }
+  nav div { display:flex; gap:28px; }
+  .persona { position:absolute; bottom:0; left:50%; transform:translateX(-50%); height:88%; max-width:100%; object-fit:contain; object-position:bottom; }
+  .lugar { position:absolute; left:0; top:42%; z-index:2; background:var(--tinta); padding:18px 36px 18px 4vw; border-radius:0 99px 99px 0; line-height:1.35; }
+  .rol { position:absolute; right:6vw; top:34%; z-index:2; color:var(--tinta); font-size:clamp(20px,2.4vw,34px); line-height:1.3; }
+  .rol span { display:block; font-size:32px; margin-bottom:20px; }
+  .cinta { position:absolute; bottom:2vh; left:0; z-index:2; white-space:nowrap; font-size:clamp(80px,13vw,210px); line-height:1.15; letter-spacing:-.02em; display:flex; animation:correr 22s linear infinite; text-shadow:0 2px 24px rgba(0,0,0,.25); }
+  .cinta span { padding-right:.4em; }
+  @keyframes correr { to { transform:translateX(-50%); } }
+  section { max-width:1150px; margin:0 auto; padding:110px 6vw; }
+  h2 { font-size:clamp(32px,4.5vw,56px); font-weight:500; line-height:1.15; margin-bottom:40px; }
+  .escena { display:grid; grid-template-columns:1fr 1.3fr; gap:40px; align-items:center; }
+  #lienzo { height:560px; cursor:grab; touch-action:pan-y; }
+  #lienzo:active { cursor:grabbing; }
+  #lienzo canvas { display:block; }
+  .proyecto { display:block; width:100%; text-align:left; font:inherit; background:none; border:0; border-top:1px solid #ddd; padding:20px 0; cursor:pointer; color:#55585e; }
+  .proyecto strong { display:block; font-size:24px; font-weight:500; color:var(--tinta); }
+  .proyecto[aria-pressed="true"] { border-top:3px solid var(--azul); }
+  .proyecto[aria-pressed="true"] strong { color:var(--azul); }
+  .trabajo { display:grid; grid-template-columns:200px 1fr; gap:12px 40px; padding:34px 0; border-top:1px solid #ddd; }
+  .trabajo time { color:#62656b; }
+  .trabajo h3 { font-size:26px; font-weight:500; }
+  .trabajo b { color:var(--azul); font-weight:600; }
+  .habilidades { display:flex; flex-wrap:wrap; gap:12px; list-style:none; }
+  .habilidades li { border:1px solid #ccc; border-radius:99px; padding:10px 22px; }
+  footer { background:var(--tinta); color:#fff; padding:100px 6vw; }
+  footer div { max-width:1020px; margin:0 auto; }
+  .boton { display:inline-block; margin:0 12px 12px 0; padding:16px 34px; border-radius:99px; background:var(--azul); color:#fff; }
+  @media (max-width:800px) {
+    .escena, .trabajo { grid-template-columns:1fr; }
+    #lienzo { height:420px; }
+    .lugar { display:none; }
+    .rol { right:auto; left:6vw; top:14%; }
+    .persona { height:70%; }
+  }
+  @media (prefers-reduced-motion:reduce) { .cinta { animation:none; } html { scroll-behavior:auto; } }
+
+  body { overflow-x:clip; }
+  .persona { height:90%; width:auto; max-width:none; }
+  .cinta { animation:none; will-change:transform; text-shadow:none; font-weight:400; }
+  /* Cortina de entrada */
+  .cortina { position:fixed; inset:0; z-index:50; background:var(--tinta); color:#fff; display:grid; place-items:center; font-size:clamp(32px,5vw,58px); transition:transform .9s cubic-bezier(.76,0,.24,1); }
+  .cortina::after { content:''; position:absolute; top:100%; left:-10%; width:120%; height:14vh; background:var(--tinta); border-radius:0 0 50% 50% / 0 0 100% 100%; margin-top:-1px; transition:height .9s cubic-bezier(.76,0,.24,1); }
+  .cortina.fuera { transform:translateY(-118%); }
+  .cortina.fuera::after { height:0; }
+  /* Boton magnetico con relleno azul */
+  .iman { position:relative; overflow:hidden; isolation:isolate; display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:64px; padding:0 40px; border-radius:99px; border:1px solid #8884; font:inherit; background:transparent; color:inherit; cursor:pointer; transition:transform .5s cubic-bezier(.2,.8,.2,1), color .3s; }
+  .iman:hover { text-decoration:none; color:#fff; }
+  .iman i { position:absolute; z-index:-1; left:-25%; width:150%; height:220%; top:100%; border-radius:50%; background:var(--azul); transition:top .55s cubic-bezier(.76,0,.24,1); }
+  .iman:hover i, .iman:focus-visible i { top:-60%; }
+  .iman.sale i { top:-240%; }
+  .redondo { width:180px; height:180px; padding:0; background:var(--tinta); color:#fff; border:0; }
+  .redondo i { height:150%; }
+  .redondo:hover i { top:-25%; }
+  /* Menu lateral */
+  .abrir { position:fixed; top:24px; right:24px; z-index:41; width:76px; height:76px; min-height:0; padding:0; background:var(--tinta); color:#fff; border:0; transform:scale(0); }
+  .abrir.visible { transform:scale(1); }
+  .panel { position:fixed; top:0; right:0; z-index:40; height:100%; width:min(440px,100%); background:var(--tinta); color:#fff; padding:130px 56px 40px; display:flex; flex-direction:column; gap:18px; transform:translateX(130%); visibility:hidden; transition:transform .8s cubic-bezier(.76,0,.24,1), visibility 0s .8s; }
+  .panel::before { content:''; position:absolute; top:0; bottom:0; right:99%; width:110px; background:var(--tinta); border-radius:100% 0 0 100% / 50% 0 0 50%; transition:width .9s cubic-bezier(.76,0,.24,1); }
+  .panel.abierto { transform:none; visibility:visible; transition:transform .8s cubic-bezier(.76,0,.24,1); }
+  .panel.abierto::before { width:0; }
+  .panel a { font-size:44px; }
+  /* Aparicion al hacer scroll */
+  .aparece { opacity:0; transform:translateY(50px); transition:opacity .8s, transform .9s cubic-bezier(.2,.8,.2,1); }
+  .aparece.visto { opacity:1; transform:none; }
+  .intro { display:grid; grid-template-columns:2.2fr 1fr; gap:60px; }
+  .intro .grande { font-size:clamp(28px,3.4vw,46px); line-height:1.4; }
+  .intro .lado { display:flex; flex-direction:column; align-items:flex-start; gap:70px; }
+  .logos { display:flex; flex-wrap:wrap; gap:16px; list-style:none; }
+  .logos li { flex:1 1 160px; height:120px; display:flex; align-items:center; justify-content:center; gap:10px; padding:20px; border:1px solid #ddd; border-radius:16px; font-size:22px; font-weight:600; text-align:center; }
+  .logos li.oscuro { background:var(--tinta); color:#fff; border-color:var(--tinta); }
+  .logos img { max-width:100%; max-height:70px; min-width:0; }
+  #clientes li { flex:0 1 calc(25% - 12px); min-width:200px; }
+  .trabajo ul { padding-left:18px; margin-top:10px; color:#44474d; }
+  .trabajo { transition:padding-left .4s, opacity .3s; }
+  .trabajo:hover { padding-left:18px; }
+  .flota { position:fixed; left:0; top:0; z-index:20; width:240px; height:160px; border-radius:14px; display:flex; align-items:center; justify-content:center; padding:24px; background:#fff; box-shadow:0 20px 60px #0004; font-size:24px; font-weight:600; text-align:center; pointer-events:none; opacity:0; transform:scale(.4); transition:opacity .3s, transform .4s cubic-bezier(.2,.8,.2,1); }
+  .flota.oscuro { background:var(--tinta); color:#fff; }
+  .flota img { max-width:100%; max-height:100%; }
+  .flota.visible { opacity:1; transform:none; }
+  .curva { height:14vh; background:#fff; border-radius:0 0 50% 50% / 0 0 100% 100%; position:relative; z-index:1; }
+  footer { padding:0; }
+  footer div.pie { padding:70px 6vw 80px; }
+  footer .iman { margin:0 10px 12px 0; }
+  .nota { margin-top:40px; color:#aeb0b4; }
+  .foco:focus-visible, a:focus-visible, button:focus-visible { outline:3px solid var(--azul); outline-offset:3px; }
+  @media (max-width:800px) { .intro { grid-template-columns:1fr; } .persona { height:66%; } .flota { display:none; } }
+  @media (prefers-reduced-motion:reduce) { .cortina { display:none; } .aparece { opacity:1; transform:none; transition:none; } .iman, .iman i, .panel, .panel::before { transition:none; } }
+  .portada > nav { color:#fff; text-shadow:0 1px 6px #0006; }
+  .rol { color:#fff; text-shadow:0 1px 6px #0004; }
+  .logos img[alt=CloudComputing] { width:44px; height:44px; flex:none; }
+  .pais { font-weight:500; font-size:26px; margin:30px 0 16px; }
+  #logos-pe li, #logos-cl li { flex:0 1 calc(20% - 13px); min-width:160px; padding:0; border:0; }
+  .empresa { width:100%; height:100%; display:flex; align-items:center; justify-content:center; gap:10px; padding:20px; border:1px solid #ddd; border-radius:16px; background:#fff; color:inherit; font:inherit; font-size:20px; font-weight:600; cursor:pointer; transition:transform .3s, box-shadow .3s, border-color .3s; }
+  .empresa:hover { transform:translateY(-6px); box-shadow:0 14px 30px #0002; border-color:var(--azul); }
+  .empresa.oscuro { background:var(--tinta); color:#fff; border-color:var(--tinta); }
+  dialog { margin:auto; width:min(480px,92vw); border:0; border-radius:22px; padding:36px; color:var(--tinta); }
+  dialog::backdrop { background:#1c1d20b3; }
+  dialog h3 { font-size:28px; font-weight:500; line-height:1.2; margin-bottom:14px; }
+  #ficha-rol { margin-top:14px; color:var(--azul); font-weight:600; }
+  .acciones { display:flex; flex-wrap:wrap; gap:12px; margin-top:26px; align-items:center; }
+  .acciones .boton { margin:0; padding:12px 26px; }
+  .acciones .boton[hidden] { display:none; }
+  .cerrar { font:inherit; padding:12px 26px; border-radius:99px; border:1px solid #bbb; background:none; cursor:pointer; }
+  .empresa { flex-wrap:wrap; align-content:center; min-width:0; padding:14px; font-size:17px; gap:8px; }
+  .paises { display:grid; grid-template-columns:3fr 1fr; gap:40px; align-items:start; }
+  .paises > div + div { border-left:1px solid #ddd; padding-left:40px; }
+  #logos-pe li { flex:1 1 calc(33.3% - 11px); min-width:140px; height:110px; }
+  #logos-cl li { flex:1 1 100%; min-width:0; height:236px; }
+  #logos-cl img { max-height:110px; }
+  @media (max-width:800px) { .paises { grid-template-columns:1fr; gap:0; } .paises > div + div { border:0; padding:0; } #logos-cl li { height:110px; } }
+  /* Transiciones entre secciones */
+  html { scroll-behavior:auto; }
+  .telon { position:fixed; left:0; top:0; width:100%; height:100%; z-index:45; background:var(--tinta); color:#fff; display:grid; place-items:center; font-size:clamp(32px,5vw,58px); transform:translateY(calc(100% + 16vh)); visibility:hidden; pointer-events:none; }
+  .telon::before, .telon::after { content:''; position:absolute; left:-10%; width:120%; height:14vh; background:var(--tinta); transition:height .75s cubic-bezier(.76,0,.24,1); }
+  .telon::before { bottom:calc(100% - 1px); border-radius:50% 50% 0 0 / 100% 100% 0 0; }
+  .telon::after { top:calc(100% - 1px); border-radius:0 0 50% 50% / 0 0 100% 100%; }
+  .telon.cubre { visibility:visible; pointer-events:auto; transform:none; transition:transform .75s cubic-bezier(.76,0,.24,1); }
+  .telon.cubre::before { height:0; }
+  .telon.sale { visibility:visible; transform:translateY(calc(-100% - 16vh)); transition:transform .8s cubic-bezier(.76,0,.24,1); }
+  .telon.sale::after { height:0; transition-delay:.15s; }
+  /* Entrada de la portada */
+  @keyframes subir { from { translate:0 160px; opacity:0; } }
+  body.entra .persona, body.entra .lugar, body.entra .rol, body.entra .cinta, body.entra .portada > nav { animation:subir 1.2s cubic-bezier(.2,.8,.2,1) backwards; }
+  body.entra .lugar, body.entra .rol { animation-delay:.12s; }
+  /* Punto bajo los enlaces */
+  .portada > nav a { position:relative; }
+  .portada > nav a:hover { text-decoration:none; }
+  .portada > nav a::after { content:''; position:absolute; left:50%; bottom:-10px; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:currentColor; transform:scale(0); transition:transform .3s cubic-bezier(.2,.8,.2,1); }
+  .portada > nav a:hover::after { transform:scale(1); }
+  /* Boton de menu con dos lineas */
+  .abrir { font-size:0; transition:transform .5s cubic-bezier(.2,.8,.2,1); }
+  .abrir::before, .abrir::after { content:''; position:absolute; left:24px; width:28px; height:2px; background:#fff; transition:transform .35s, top .35s; }
+  .abrir::before { top:33px; } .abrir::after { top:41px; }
+  .abrir[aria-expanded=true]::before { top:37px; transform:rotate(45deg); }
+  .abrir[aria-expanded=true]::after { top:37px; transform:rotate(-45deg); }
+  .persona, .rol { will-change:transform; }
+  /* Portada: foto mas arriba y texto mas grueso */
+  .persona { height:98%; }
+  .cinta { font-weight:500; }
+  .rol, .portada > nav, .lugar { font-weight:600; }
+  .enlace { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; text-shadow:inherit; }
+  .panel .enlace { font-size:44px; }
+  /* Planeta */
+  .lugar { display:flex; align-items:center; gap:28px; padding:14px 14px 14px 4vw; }
+  .planeta { display:grid; place-items:center; width:76px; height:76px; border-radius:50%; background:var(--gris); }
+  .planeta svg { width:44px; height:44px; }
+  .meridiano { animation:girar 3s linear infinite; }
+  .m2 { animation-delay:-1s; } .m3 { animation-delay:-2s; }
+  @keyframes girar { 0% { rx:20px; } 50% { rx:0px; } 100% { rx:20px; } }
+  /* UTP destacada */
+  #logos-top { margin-bottom:12px; }
+  #logos-top li { flex:1 1 100%; height:190px; padding:0; border:0; }
+  #logos-top img { max-height:150px; }
+  #logos-pe li { flex:1 1 calc(50% - 8px); }
+  /* Visor de CV */
+  #visor { width:min(980px,96vw); height:92vh; max-height:92vh; padding:0; overflow:hidden; }
+  #visor[open] { display:flex; flex-direction:column; }
+  #visor header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding:16px 22px; }
+  #visor header h3 { margin:0; }
+  #visor header div { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  #visor .boton { margin:0; padding:11px 24px; }
+  #visor .cerrar { font-size:16px; color:inherit; display:inline-block; }
+  #visor iframe { flex:1; width:100%; border:0; background:#eee; }
+  @media (max-width:800px) { .lugar { display:none; } .persona { height:70%; } }
+  @media (prefers-reduced-motion:reduce) { .meridiano { animation:none; } }
+  .bandera { width:27px; height:18px; margin-right:10px; vertical-align:-2px; border-radius:2px; box-shadow:0 0 0 1px rgba(0,0,0,.15); }
+  .flotantes { position:fixed; right:24px; bottom:24px; z-index:30; display:flex; flex-direction:column; gap:14px; }
+  .flotantes a, .flotantes button { display:grid; place-items:center; width:62px; height:62px; border-radius:50%; background:#000; color:#fff; box-shadow:0 6px 20px rgba(0,0,0,.3), 0 0 0 1px rgba(255,255,255,.25); transition:transform .3s, background .3s; }
+  .flotantes a:hover, .flotantes button:hover { transform:scale(1.1); background:#455ce9; }
+  .flotantes svg { width:28px; height:28px; }
+  .persona { width:auto; height:92%; }
+  .evento { display:grid; grid-template-columns:auto 1fr; gap:clamp(20px,5vw,60px); align-items:center; padding:34px 0; border-top:1px solid rgba(0,0,0,.14); border-bottom:1px solid rgba(0,0,0,.14); }
+  .evento-anio { font-size:clamp(40px,6vw,76px); line-height:1; color:#455ce9; }
+  .evento h3 { margin:0; font-size:clamp(24px,3vw,36px); font-weight:500; }
+  .evento p { margin:6px 0 0; opacity:.65; }
+  @media (max-width:800px) { .persona { height:68%; } }
+  .flotantes button { border:0; cursor:pointer; font:inherit; font-weight:600; font-size:18px; }
+  .flotantes .sol, html.oscuro .flotantes .luna { display:none; }
+  html.oscuro .flotantes .sol { display:block; }
+  @media (max-width:800px) { .flotantes { right:14px; bottom:14px; gap:10px; } .flotantes a, .flotantes button { width:48px; height:48px; font-size:15px; } .flotantes svg { width:22px; height:22px; } }
+  /* Tema oscuro */
+  body, .empresa, .logos li { transition:background-color .4s, color .4s, border-color .4s, transform .3s; }
+  html.oscuro { color-scheme:dark; --fondo:#121316; }
+  html.oscuro body { color:#ececee; }
+  html.oscuro .portada { background:#4a4d52; }
+  html.oscuro .planeta { background:#4a4d52; }
+  html.oscuro .proyecto { color:#a9acb3; }
+  html.oscuro .proyecto strong { color:#ececee; }
+  html.oscuro .proyecto[aria-pressed="true"] strong, html.oscuro .trabajo b, html.oscuro #ficha-rol, html.oscuro .evento-anio { color:#8b9bff; }
+  html.oscuro .proyecto:not([aria-pressed="true"]), html.oscuro .trabajo, html.oscuro .paises > div + div, html.oscuro .evento { border-color:#2e3138; }
+  html.oscuro .trabajo time, html.oscuro .trabajo ul { color:#b4b7be; }
+  html.oscuro .habilidades li { border-color:#3a3d45; }
+  html.oscuro .logos li:not(.oscuro), html.oscuro .empresa:not(.oscuro), html.oscuro .flota:not(.oscuro) { background:#fff; color:#1c1d20; }
+  html.oscuro .curva { background:var(--fondo); }
+  html.oscuro dialog { background:#1f2126; color:#ececee; }
+  html.oscuro .redondo, html.oscuro .abrir { border:1px solid #ffffff40; }
+</style>
+</head>
+<body>
+
+<div class="cortina" aria-hidden="true"><span id="saludo">• Hola</span></div>
+<button class="iman abrir" type="button" aria-expanded="false" aria-controls="panel"><i></i>Menú</button>
+<nav class="panel" id="panel" aria-label="Menú"><a href="#sobre">Sobre mí</a><a href="#experiencia">Experiencia</a><a href="#proyectos">Proyectos</a><a href="#contacto">Contacto</a><button type="button" class="enlace" data-cv>Mi CV</button></nav>
+
+<header class="portada">
+  <nav><strong data-nombre></strong><div><a href="#proyectos">Proyectos</a><a href="#experiencia">Experiencia</a><a href="#contacto">Contacto</a><button type="button" class="enlace" data-cv>CV</button></div></nav>
+  <img class="persona" src="foto.webp" width="1434" height="1164" alt="Retrato de Diego Almeyda">
+  <div class="lugar"><p>Ubicado en<br><span data-ciudad></span></p>
+    <span class="planeta" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="1.5">
+      <circle cx="24" cy="24" r="20"/><path d="M4 24h40M7.5 13h33M7.5 35h33"/>
+      <ellipse class="meridiano" cx="24" cy="24" rx="20" ry="20"/><ellipse class="meridiano m2" cx="24" cy="24" rx="20" ry="20"/><ellipse class="meridiano m3" cx="24" cy="24" rx="20" ry="20"/>
+    </svg></span></div>
+  <p class="rol"><span aria-hidden="true">↘</span>Full Stack Developer<br>QA Automation Engineer</p>
+  <h1 class="cinta" id="cinta"><span data-nombre></span><span aria-hidden="true">—</span><span data-nombre aria-hidden="true"></span><span aria-hidden="true">—</span></h1>
+</header>
+
+<section id="sobre">
+  <div class="intro aparece">
+    <p class="grande">Construyo aplicaciones web y móviles, y me aseguro de que funcionen. Desarrollo y calidad en una misma persona.</p>
+    <div class="lado"><p>Ingeniero de Sistemas con 4 años desarrollando con Angular, React, NestJS y Flutter, y 2 años enfocado en automatización de pruebas. Español nativo, inglés C1.</p><a class="iman redondo" href="#experiencia"><i></i>Sobre mí</a></div>
+  </div>
+</section>
+
+<section aria-labelledby="t-logos" style="padding-top:0">
+  <h2 id="t-logos" class="aparece">Empresas donde he trabajado</h2>
+  <p class="aparece" style="margin:-20px 0 30px">Haz clic en una empresa para saber más.</p>
+  <ul class="logos aparece" id="logos-top"></ul>
+  <div class="paises"><div>
+  <h3 class="pais aparece"><img class="bandera" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2020%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M0%200h30v20H0z%22%2F%3E%3Cpath%20fill%3D%22%23d91023%22%20d%3D%22M0%200h10v20H0zM20%200h10v20H20z%22%2F%3E%3C%2Fsvg%3E" alt="">Perú</h3>
+  <ul class="logos aparece" id="logos-pe"></ul>
+  </div><div>
+  <h3 class="pais aparece"><img class="bandera" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2020%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M0%200h30v10H0z%22%2F%3E%3Cpath%20fill%3D%22%23d52b1e%22%20d%3D%22M0%2010h30v10H0z%22%2F%3E%3Cpath%20fill%3D%22%230039a6%22%20d%3D%22M0%200h10v10H0z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M5%202l.7%202.1H8L6.2%205.400000000000000%206.900%207.500%205%206.200%203.100%207.500%203.800%205.400%202%204.100h2.3z%22%2F%3E%3C%2Fsvg%3E" alt="">Chile</h3>
+  <ul class="logos aparece" id="logos-cl"></ul>
+  </div></div>
+  <h3 class="aparece" style="margin:56px 0 20px;font-weight:500;font-size:26px">Clientes para los que he trabajado</h3>
+  <ul class="logos aparece" id="clientes"></ul>
+</section>
+
+<section id="experiencia" style="padding-top:0">
+  <h2 class="aparece">Experiencia</h2>
+  <div id="trabajos"></div>
+</section>
+<div class="flota" id="flota" aria-hidden="true"></div>
+<dialog id="ficha" aria-labelledby="ficha-nombre">
+  <h3 id="ficha-nombre"></h3>
+  <p id="ficha-texto"></p>
+  <p id="ficha-rol"></p>
+  <div class="acciones"><a class="boton" id="ficha-web" target="_blank" rel="noopener">Ir a su página web ↗</a><form method="dialog"><button class="cerrar">Cerrar</button></form></div>
+</dialog>
+
+<section id="proyectos">
+  <h2>Proyectos en 3D</h2>
+  <p>Arrastra el celular para girarlo. Elige un proyecto para verlo en la pantalla.</p>
+  <div class="escena">
+    <div id="lista"></div>
+    <div id="lienzo" role="img" aria-label="Celular en 3D que muestra el proyecto elegido"></div>
+  </div>
+</section>
+
+<section id="conferencias">
+  <h2 class="aparece">Conferencias y eventos</h2>
+  <article class="evento aparece">
+    <span class="evento-anio">2025</span>
+    <div><h3>Conferencia Platzi</h3><p>Colombia</p></div>
+  </article>
+</section>
+<section>
+  <h2 class="aparece">Habilidades</h2>
+  <ul class="habilidades aparece" id="habilidades"></ul>
+  <h2 class="aparece" style="margin-top:90px">Formación</h2>
+  <p class="aparece">Bachiller en Ingeniería de Sistemas e Informática, Universidad Nacional San Luis Gonzaga (2017–2022).<br>Especialización en SQL Server Avanzado (DMC), Scrum Foundation Professional y Oracle Certified Foundations Associate.</p>
+</section>
+
+<footer id="contacto">
+  <div class="curva" id="curva"></div>
+  <div class="pie">
+    <h2>Trabajemos juntos</h2>
+    <a class="iman" id="correo"><i></i></a><a class="iman" href="tel:+51902748807"><i></i>+51 902 748 807</a><a class="iman" href="https://www.linkedin.com/in/diegoalmeyda9" target="_blank" rel="noopener"><i></i>LinkedIn</a><button class="iman" type="button" data-cv><i></i>Ver mi CV</button>
+    <p class="nota">Lima, Perú</p>
+  </div>
+</footer>
+
+<script>
+// ===== CAMBIA AQUÍ TUS DATOS =====
+const DATOS = {
+  nombre: 'Diego Almeyda',
+  ciudad: 'Lima, Perú',
+  correo: '20164463@sistemasunica.edu.pe',
+  // [fecha, puesto, empresa, logros, logo, fondo oscuro para el logo, nombre corto]
+  trabajos: [
+    ['Ago 2026 — Hoy', 'Full Stack Developer / QA', 'Vantrust Capital · Chile (remoto)', ['Módulo de Instrucciones de Pago con React y TypeScript.', 'Pruebas funcionales y de regresión; validación de APIs con Postman y SQL Server.'], 'https://www.vantrustcapital.cl/wp-content/uploads/2026/09/vantrust-logo-scaled.png', false, 'Vantrust Capital'],
+    ['Oct 2025 — Hoy', 'Full Stack Developer', 'BTG Enterprise Solutions · Cliente: UTP (híbrido)', ['Grados y Títulos: panel en Next.js y servicios en NestJS con PostgreSQL y AWS (S3 y SQS).', 'App de Beneficios: web en React 19 y microservicios en Node.js con PostgreSQL y SQL Server.', 'Control de accesos de estacionamiento y plataforma de trivia con su mantenimiento.', 'Pruebas automatizadas con Jest.'], 'btg.png', false, 'BTG'],
+    ['Ene — Oct 2025', 'Front End Developer', 'CloudComputing · Perú (remoto)', ['SUNASS: app móvil en Flutter (mapas, geolocalización, fotos y almacenamiento local) y web de fichas operacionales en Angular 18.', 'Ministerio de Justicia: microfrontends en React y TypeScript para la gestión de bienes.', 'INDECOPI: aplicación web de gestión de sesiones en Angular 18.', 'PERUPETRO y OEFA (sector Ambiente): frontends de gestión documental en Angular.', 'Además: proyectos para RENIEC, pruebas E2E con Selenium y CI/CD en GitLab.'], 'cloudcomputing.png', false, 'CloudComputing'],
+    ['Dic 2022 — Ene 2025', 'Full Stack Developer / QA', 'Textil del Valle S.A.C.', ['Aplicaciones empresariales con .NET, VB y Angular.', 'Web APIs, optimización SQL y automatización con Python.'], 'https://www.textildelvalle.pe/en/wp-content/uploads/2021/08/logo-tdv.png', true, 'Textil del Valle'],
+    ['May — Nov 2022', 'Chief Technology Officer (CTO)', 'Caja Municipal de Ahorro y Crédito Ica', ['Optimización de procedimientos críticos en SQL Server.', 'Automatización de procesos con C#.'], 'https://cajaica.pe/media/logo-red.svg', false, 'Caja Ica']
+  ],
+  // [nombre, detalle, logo]
+  clientes: [
+    ['MINJUS', 'Ministerio de Justicia y Derechos Humanos', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/PCM-Justicia.png/250px-PCM-Justicia.png'],
+    ['SUNASS', 'SUNASS', 'sunass.png'],
+    ['INDECOPI', 'INDECOPI Perú', 'indecopi.png'],
+    ['PERUPETRO', 'Perúpetro', 'perupetro.webp'],
+    ['MINAM', 'Ministerio del Ambiente', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/PCM-Ambiente.png/250px-PCM-Ambiente.png'],
+    ['RENIEC', 'Registro Nacional de Identificación y Estado Civil (RENIEC)', 'reniec.png']
+  ],
+  proyectos: [
+    ['SUNASS en campo', 'App Flutter con mapas y fotos, y web de fichas operacionales en Angular.', '#0f766e'],
+    ['Bienes · MINJUS', 'Microfrontends en React y TypeScript.', '#8f1d2c'],
+    ['Grados y Títulos · UTP', 'Next.js, NestJS, PostgreSQL y AWS.', '#455ce9'],
+    ['App de Beneficios · UTP', 'React 19 y microservicios en Node.js.', '#7c3aed'],
+    ['Instrucciones de Pago', 'Módulo de la plataforma de Vantrust en React y TypeScript.', '#1c1d20']
+  ],
+  habilidades: ['Angular', 'React', 'Next.js', 'TypeScript', 'NestJS', 'Node.js', 'Flutter', 'Selenium (Java)', 'Jest', 'Cypress', 'Postman', 'SQL Server', 'PostgreSQL', 'MySQL', 'MongoDB', 'Microfrontends', 'AWS', 'Azure', 'Docker', 'GitHub Actions', 'Jira']
+};
+// ==================================
+
+const nuevo = (etiqueta, texto) => { const e = document.createElement(etiqueta); e.textContent = texto; return e; };
+document.querySelectorAll('[data-nombre]').forEach(e => e.textContent = DATOS.nombre);
+document.querySelector('[data-ciudad]').textContent = DATOS.ciudad;
+document.getElementById('correo').href = 'mailto:' + DATOS.correo;
+document.getElementById('correo').append(DATOS.correo);
+DATOS.habilidades.forEach(h => document.getElementById('habilidades').append(nuevo('li', h)));
+const flota = document.getElementById('flota');
+// Si un logo no carga, se muestra el nombre
+const marca = (caja, logo, corto) => {
+  caja.textContent = '';
+  if (!logo) { caja.textContent = corto; return; }
+  const img = new Image(); img.alt = corto; img.referrerPolicy = 'no-referrer';
+  img.onerror = () => caja.textContent = corto;
+  img.src = logo; caja.append(img);
+  if (corto === 'CloudComputing') caja.append(nuevo('span', corto));
+};
+DATOS.trabajos.forEach(([fecha, puesto, empresa, logros, logo, oscuro, corto]) => {
+  
+  
+  const fila = document.createElement('div'); fila.className = 'trabajo aparece';
+  const info = document.createElement('div'), ul = document.createElement('ul');
+  logros.forEach(l => ul.append(nuevo('li', l)));
+  info.append(nuevo('h3', puesto), nuevo('b', empresa), ul);
+  fila.append(nuevo('time', fecha), info);
+  fila.onpointerenter = () => { marca(flota, logo, corto); flota.classList.toggle('oscuro', oscuro); flota.classList.add('visible'); };
+  fila.onpointermove = e => { flota.style.translate = Math.min(e.clientX + 30, innerWidth - 260) + 'px ' + (e.clientY - 80) + 'px'; };
+  fila.onpointerleave = () => flota.classList.remove('visible');
+  document.getElementById('trabajos').append(fila);
+});
+// [nombre corto, pais, logo, fondo oscuro, nombre, descripcion, mi rol, web]
+const EMPRESAS = [
+  ['Caja Ica', 'pe', 'https://cajaica.pe/media/logo-red.svg', false, 'Caja Municipal de Ahorro y Crédito de Ica', 'Entidad financiera municipal peruana de ahorro y crédito.', 'Chief Technology Officer (CTO) · May — Nov 2022', 'https://cajaica.pe'],
+  ['Textil del Valle', 'pe', 'https://www.textildelvalle.pe/en/wp-content/uploads/2021/08/logo-tdv.png', true, 'Textil del Valle', 'Empresa textil de Chincha, fundada en 1987, dedicada a prendas de tejido de punto.', 'Full Stack Developer / QA · Dic 2022 — Ene 2025', 'https://www.textildelvalle.pe'],
+  ['CloudComputing', 'pe', 'cloudcomputing.png', false, 'CloudComputing', 'Empresa peruana de software a medida y agentes de IA para entidades del Estado y empresas.', 'Front End Developer · Ene — Oct 2025', 'https://cloudcomputing.com.pe'],
+  ['BTG', 'pe', 'btg.png', false, 'BTG Enterprise Solutions', 'Empresa de soluciones tecnológicas. A través de ella presto servicios a la UTP.', 'Full Stack Developer · Oct 2025 — Hoy', ''],
+  ['UTP', 'pe', 'utp.webp', false, 'Universidad Tecnológica del Perú', 'Universidad privada peruana.', 'Full Stack Developer · Oct 2025 — Hoy', 'https://www.utp.edu.pe'],
+  ['Vantrust Capital', 'cl', 'https://www.vantrustcapital.cl/wp-content/uploads/2026/09/vantrust-logo-scaled.png', false, 'Vantrust Capital', 'Firma financiera de Santiago de Chile dedicada a la intermediación de valores e inversiones.', 'Full Stack Developer / QA · Ago 2026 — Hoy', 'https://www.vantrustcapital.cl']
+];
+const ficha = document.getElementById('ficha');
+ficha.addEventListener('click', e => { if (e.target === ficha) ficha.close(); });
+EMPRESAS.forEach(([corto, pais, logo, oscuro, nombre, texto, rol, web]) => {
+  const li = document.createElement('li'), b = document.createElement('button');
+  b.type = 'button'; b.className = oscuro ? 'empresa oscuro' : 'empresa'; b.setAttribute('aria-label', 'Ver información de ' + nombre);
+  marca(b, logo, corto);
+  b.onclick = () => {
+    document.getElementById('ficha-nombre').textContent = nombre;
+    document.getElementById('ficha-texto').textContent = texto;
+    document.getElementById('ficha-rol').textContent = rol;
+    const enlace = document.getElementById('ficha-web'); enlace.hidden = !web; if (web) enlace.href = web;
+    ficha.showModal();
+  };
+  li.append(b); document.getElementById(corto === 'UTP' ? 'logos-top' : 'logos-' + pais).append(li);
+});
+DATOS.clientes.forEach(([corto, detalle, logo]) => {
+  const li = document.createElement('li'), caja = document.createElement('div');
+  li.style.cssText = 'flex-direction:column;height:165px';
+  marca(caja, logo, corto);
+  const texto = nuevo('span', detalle); texto.style.cssText = 'font-size:15px;font-weight:400';
+  li.append(caja, texto); document.getElementById('clientes').append(li);
+});
+DATOS.proyectos.forEach(([titulo, detalle], i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'proyecto';
+  b.setAttribute('aria-pressed', i === 0);
+  b.append(nuevo('strong', titulo), nuevo('span', detalle));
+  b.onclick = () => {
+    document.querySelectorAll('.proyecto').forEach(x => x.setAttribute('aria-pressed', x === b));
+    window.dispatchEvent(new CustomEvent('proyecto', { detail: i }));
+  };
+  document.getElementById('lista').append(b);
+});
+
+const quietud = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Cortina con saludos
+const cortina = document.querySelector('.cortina');
+const saludos = ['Hola', 'Hello', 'Bonjour', 'Ciao', 'Olá', 'Hallo', 'Allillanchu'];
+let n = 0;
+const reloj = setInterval(() => {
+  if (++n < saludos.length) document.getElementById('saludo').textContent = '• ' + saludos[n];
+  else { clearInterval(reloj); cortina.classList.add('fuera'); setTimeout(() => cortina.remove(), 1000); }
+}, 220);
+if (quietud.matches) { clearInterval(reloj); cortina.remove(); }
+
+// Nombre en movimiento: cambia de sentido segun el scroll
+const cinta = document.getElementById('cinta'), curva = document.getElementById('curva'), abrir = document.querySelector('.abrir'), panel = document.getElementById('panel');
+let x = 0, sentido = -1, antes = scrollY, impulso = 0;
+addEventListener('scroll', () => {
+  const d = scrollY - antes; antes = scrollY;
+  if (d) sentido = d > 0 ? -1 : 1;
+  impulso = Math.min(Math.abs(d) * 0.15, 12);
+  abrir.classList.toggle('visible', scrollY > innerHeight * 0.6 || panel.classList.contains('abierto'));
+  const falta = document.documentElement.scrollHeight - innerHeight - scrollY;
+  curva.style.height = Math.min(14, falta / innerHeight * 28) + 'vh';
+}, { passive: true });
+const mover = () => {
+  if (quietud.matches) return;
+  const mitad = cinta.scrollWidth / 2;
+  x += sentido * (1.4 + impulso); impulso *= 0.92;
+  if (x <= -mitad) x += mitad; if (x > 0) x -= mitad;
+  cinta.style.transform = 'translateX(' + x + 'px)';
+  requestAnimationFrame(mover);
+};
+mover();
+
+// Botones magneticos
+document.querySelectorAll('.iman').forEach(b => {
+  b.addEventListener('pointerenter', () => b.classList.remove('sale'));
+  b.addEventListener('pointermove', e => {
+    if (quietud.matches || e.pointerType !== 'mouse' || b === abrir) return;
+    const r = b.getBoundingClientRect();
+    b.style.transform = 'translate(' + (e.clientX - r.x - r.width / 2) * 0.3 + 'px,' + (e.clientY - r.y - r.height / 2) * 0.4 + 'px)';
+  });
+  b.addEventListener('pointerleave', () => { b.style.transform = ''; b.classList.add('sale'); setTimeout(() => { if (!b.matches(':hover')) b.classList.remove('sale'); }, 560); });
+});
+
+// Menu
+const menu = abierto => { panel.classList.toggle('abierto', abierto); abrir.setAttribute('aria-expanded', abierto); abrir.lastChild.textContent = abierto ? 'Cerrar' : 'Menú'; };
+abrir.onclick = () => menu(!panel.classList.contains('abierto'));
+panel.onclick = e => { if (e.target.tagName === 'A') menu(false); };
+addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
+
+// Aparicion al hacer scroll
+const ojo = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); ojo.unobserve(e.target); } }), { threshold: 0.1 });
+document.querySelectorAll('.aparece').forEach(e => ojo.observe(e));
+</script>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const caja = document.getElementById('lienzo');
+const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+const escena = new THREE.Scene();
+const camara = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+camara.position.z = 11;
+const render = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+render.setPixelRatio(Math.min(devicePixelRatio, 2));
+caja.append(render.domElement);
+
+escena.add(new THREE.HemisphereLight(0xffffff, 0x777788, 2.2));
+const luz = new THREE.DirectionalLight(0xffffff, 2); luz.position.set(4, 6, 8); escena.add(luz);
+
+const celular = new THREE.Group(); escena.add(celular);
+celular.add(new THREE.Mesh(new RoundedBoxGeometry(2.9, 5.9, 0.32, 6, 0.16),
+  new THREE.MeshStandardMaterial({ color: 0x1c1d21, metalness: 0.6, roughness: 0.35 })));
+
+const lamina = document.createElement('canvas'); lamina.width = 540; lamina.height = 1140;
+const textura = new THREE.CanvasTexture(lamina); textura.colorSpace = THREE.SRGBColorSpace;
+const pantalla = new THREE.Mesh(new THREE.PlaneGeometry(2.66, 5.62), new THREE.MeshBasicMaterial({ map: textura }));
+pantalla.position.z = 0.165; celular.add(pantalla);
+
+function pintar(i) {
+  const [titulo, detalle] = DATOS.proyectos[i].slice(0, 2).map(t => window.T(t)), color = DATOS.proyectos[i][2];
+  const c = lamina.getContext('2d');
+  c.fillStyle = color; c.fillRect(0, 0, 540, 1140);
+  c.fillStyle = '#111'; c.beginPath(); c.roundRect(190, 24, 160, 44, 22); c.fill();
+  const escribir = (texto, y, alto) => {
+    let linea = '';
+    for (const p of texto.split(' ')) {
+      if (linea && c.measureText(linea + ' ' + p).width > 440) { c.fillText(linea, 50, y); y += alto; linea = p; }
+      else linea = linea ? linea + ' ' + p : p;
+    }
+    c.fillText(linea, 50, y); return y + alto;
+  };
+  c.fillStyle = '#fff';
+  c.font = "600 58px 'Inter Tight', sans-serif";
+  const y = escribir(titulo, 200, 76);
+  c.font = "400 30px 'Inter Tight', sans-serif";
+  escribir(detalle, y + 10, 46);
+  for (let n = 0; n < 3; n++) {
+    c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); c.roundRect(50, 560 + n * 170, 440, 140, 28); c.fill();
+    c.fillStyle = color; c.beginPath(); c.arc(120, 630 + n * 170, 36, 0, 7); c.fill();
+    c.fillStyle = '#c9ccd4'; c.fillRect(185, 605 + n * 170, 250, 18); c.fillRect(185, 645 + n * 170, 170, 18);
+  }
+  textura.needsUpdate = true;
+}
+pintar(0);
+addEventListener('idioma', () => pintar(actual));
+document.fonts.ready.then(() => pintar(actual));
+
+// Figuras flotantes alrededor del celular
+const formas = [new THREE.IcosahedronGeometry(0.45), new RoundedBoxGeometry(0.7, 0.7, 0.7, 4, 0.1), new THREE.TorusGeometry(0.36, 0.15, 20, 40)];
+const flotantes = [[-2.7, 1.9, -0.5], [2.8, 0.9, -1], [-2.4, -1.8, 0.5], [2.4, -2.2, 0]].map((p, i) => {
+  const m = new THREE.Mesh(formas[i % 3], new THREE.MeshStandardMaterial({ color: [0x2f45e0, 0xf59e0b, 0x14b8a6, 0xef476f][i], roughness: 0.3 }));
+  m.position.set(...p); escena.add(m); return m;
+});
+
+let actual = 0, giroY = -0.45, giroX = 0.08, previo = null, vuelta = 0;
+addEventListener('proyecto', e => { actual = e.detail; pintar(actual); if (!quieto.matches) vuelta = Math.PI * 2; });
+caja.addEventListener('pointerdown', e => { previo = [e.clientX, e.clientY]; caja.setPointerCapture(e.pointerId); });
+caja.addEventListener('pointermove', e => {
+  if (!previo) return;
+  giroY += (e.clientX - previo[0]) * 0.01;
+  giroX = Math.max(-0.6, Math.min(0.6, giroX + (e.clientY - previo[1]) * 0.006));
+  previo = [e.clientX, e.clientY];
+});
+['pointerup', 'pointercancel'].forEach(n => caja.addEventListener(n, () => previo = null));
+
+new ResizeObserver(() => {
+  const w = caja.clientWidth, h = caja.clientHeight;
+  render.setSize(w, h); camara.aspect = w / h;
+  camara.position.z = Math.max(11, 9 / camara.aspect);
+  camara.updateProjectionMatrix();
+}).observe(caja);
+
+render.setAnimationLoop(t => {
+  const s = quieto.matches ? 0 : t / 1000;
+  vuelta *= 0.92;
+  celular.rotation.set(giroX, giroY + Math.sin(s * 0.8) * 0.12 + vuelta, 0);
+  celular.position.y = Math.sin(s * 1.3) * 0.12;
+  flotantes.forEach((m, i) => { m.rotation.set(s * 0.5 + i, s * 0.7 + i, 0); m.position.z = Math.sin(s + i * 2) * 0.6; });
+  render.render(escena, camara);
+});
+</script>
+<div class="telon" id="telon" aria-hidden="true"><span></span></div>
+<script>
+(() => {
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  const telon = document.getElementById('telon');
+  const menu = document.querySelector('.abrir');
+  menu.setAttribute('aria-label', 'Menú');
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  const entrar = () => { document.body.classList.add('entra'); setTimeout(() => document.body.classList.remove('entra'), 1500); };
+
+  // La portada sube cuando se levanta la cortina de saludos
+  const cortina = document.querySelector('.cortina');
+  if (cortina && !quieto.matches) new MutationObserver((_, o) => { if (cortina.classList.contains('fuera')) { o.disconnect(); entrar(); } }).observe(cortina, { attributes: true });
+
+  // Cortina curva al cambiar de seccion
+  let ocupado = false, meta = scrollY, actual = scrollY, corriendo = false;
+  const saltar = y => { meta = actual = y; scrollTo({ top: y, behavior: 'instant' }); };
+  document.addEventListener('click', async e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const destino = document.querySelector(a.getAttribute('href'));
+    if (!destino) return;
+    e.preventDefault();
+    if (ocupado) return;
+    const y = () => destino.getBoundingClientRect().top + scrollY;
+    if (quieto.matches) return saltar(y());
+    ocupado = true; corriendo = false;
+    const texto = a.textContent.trim();
+    telon.firstElementChild.textContent = '• ' + (texto || 'Diego');
+    telon.classList.add('cubre');
+    await espera(900);
+    const piezas = [destino, ...destino.querySelectorAll('.aparece')].filter(x => x.classList.contains('aparece'));
+    piezas.forEach(x => x.classList.remove('visto'));
+    saltar(y());
+    telon.classList.replace('cubre', 'sale');
+    await espera(350);
+    piezas.forEach(x => x.classList.add('visto'));
+    await espera(600);
+    telon.classList.remove('sale');
+    ocupado = false;
+  });
+
+  // Desplazamiento suave con inercia
+  const paso = () => {
+    if (!corriendo) return;
+    actual += (meta - actual) * 0.09;
+    if (Math.abs(meta - actual) < 0.5) { actual = meta; corriendo = false; }
+    scrollTo({ top: actual, behavior: 'instant' });
+    if (corriendo) requestAnimationFrame(paso);
+  };
+  addEventListener('wheel', e => {
+    if (quieto.matches || e.ctrlKey || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    if (ocupado) return;
+    if (!corriendo) meta = actual = scrollY;
+    const delta = e.deltaY * (e.deltaMode === 1 ? 32 : 1);
+    meta = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, meta + delta));
+    if (!corriendo) { corriendo = true; requestAnimationFrame(paso); }
+  }, { passive: false });
+  addEventListener('pointerdown', () => corriendo = false);
+  addEventListener('keydown', () => corriendo = false);
+
+  // Profundidad en la portada
+  const persona = document.querySelector('.persona'), rol = document.querySelector('.rol');
+  addEventListener('scroll', () => {
+    if (quieto.matches || scrollY > innerHeight) return;
+    persona.style.transform = 'translateX(-50%) translateY(' + scrollY * 0.18 + 'px)';
+    rol.style.transform = 'translateY(' + scrollY * -0.15 + 'px)';
+  }, { passive: true });
+})();
+</script>
+<dialog id="visor" aria-labelledby="visor-titulo">
+  <header><h3 id="visor-titulo">Mi CV</h3><div><a class="boton" href="cv.pdf" download="CV-Diego-Almeyda.pdf">Descargar PDF</a><a class="cerrar" href="cv.pdf" target="_blank" rel="noopener">Abrir aparte</a><form method="dialog"><button class="cerrar">Cerrar</button></form></div></header>
+  <iframe title="Currículum de Diego Almeyda"></iframe>
+</dialog>
+<script>
+(() => {
+  const visor = document.getElementById('visor'), marco = visor.querySelector('iframe');
+  document.querySelectorAll('[data-cv]').forEach(b => b.addEventListener('click', () => {
+    if (!marco.getAttribute('src')) marco.src = 'cv.pdf';
+    document.getElementById('panel').classList.remove('abierto');
+    visor.showModal();
+  }));
+  visor.addEventListener('click', e => { if (e.target === visor) visor.close(); });
+})();
+</script>
+<div class="flotantes" role="group" aria-label="Contacto rápido">
+  <button type="button" id="b-idioma" data-fijo>EN</button>
+  <button type="button" id="b-tema" data-fijo><svg class="luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg></button>
+  <a href="https://wa.me/51902748807" target="_blank" rel="noopener" aria-label="Escríbeme por WhatsApp" title="WhatsApp">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 21l1.6-4.6A9 9 0 1 1 8 19.6z"/><path fill="currentColor" stroke="none" d="M8.8 7.6c.3-.3.9-.3 1.100.1l.9 2.100-.8 1c.7 1.500 1.800 2.500 3.300 3.200l.9-1 2.100 1c.2 1.100-.8 2.100-2 2.100-3.200-.2-6.400-3.400-6.500-6.300 0-.9.5-1.700 1-2.200z"/></svg>
+  </a>
+  <a href="mailto:20164463@sistemasunica.edu.pe" aria-label="Envíame un correo" title="Correo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.500-6.500"/></svg>
+  </a>
+</div>
+<script>
+(() => {
+  const EN = {"Sobre mí":"About me","Experiencia":"Experience","Proyectos":"Projects","Contacto":"Contact","Mi CV":"My CV","Menú":"Menu","Cerrar":"Close","Ubicado en":"Based in","Lima, Perú":"Lima, Peru","Construyo aplicaciones web y móviles, y me aseguro de que funcionen. Desarrollo y calidad en una misma persona.":"I build web and mobile apps, and I make sure they work. Development and quality in one person.","Ingeniero de Sistemas con 4 años desarrollando con Angular, React, NestJS y Flutter, y 2 años enfocado en automatización de pruebas. Español nativo, inglés C1.":"Systems Engineer with 4 years building with Angular, React, NestJS and Flutter, and 2 years focused on test automation. Native Spanish, C1 English.","Empresas donde he trabajado":"Companies I have worked for","Haz clic en una empresa para saber más.":"Click a company to learn more.","Perú":"Peru","Clientes para los que he trabajado":"Clients I have worked for","Ir a su página web ↗":"Visit website ↗","Proyectos en 3D":"3D Projects","Arrastra el celular para girarlo. Elige un proyecto para verlo en la pantalla.":"Drag the phone to rotate it. Pick a project to see it on screen.","Conferencias y eventos":"Conferences and events","Conferencia Platzi":"Platzi Conference","Habilidades":"Skills","Formación":"Education","Bachiller en Ingeniería de Sistemas e Informática, Universidad Nacional San Luis Gonzaga (2017–2022).":"B.Sc. in Systems and Computer Engineering, Universidad Nacional San Luis Gonzaga (2017–2022).","Especialización en SQL Server Avanzado (DMC), Scrum Foundation Professional y Oracle Certified Foundations Associate.":"Advanced SQL Server specialization (DMC), Scrum Foundation Professional and Oracle Certified Foundations Associate.","Trabajemos juntos":"Let's work together","Ver mi CV":"View my CV","Descargar PDF":"Download PDF","Abrir aparte":"Open in new tab","Vantrust Capital · Chile (remoto)":"Vantrust Capital · Chile (remote)","BTG Enterprise Solutions · Cliente: UTP (híbrido)":"BTG Enterprise Solutions · Client: UTP (hybrid)","CloudComputing · Perú (remoto)":"CloudComputing · Peru (remote)","Módulo de Instrucciones de Pago con React y TypeScript.":"Payment Instructions module built with React and TypeScript.","Pruebas funcionales y de regresión; validación de APIs con Postman y SQL Server.":"Functional and regression testing; API validation with Postman and SQL Server.","Grados y Títulos: panel en Next.js y servicios en NestJS con PostgreSQL y AWS (S3 y SQS).":"Degrees and Titles: Next.js dashboard and NestJS services with PostgreSQL and AWS (S3 and SQS).","App de Beneficios: web en React 19 y microservicios en Node.js con PostgreSQL y SQL Server.":"Benefits App: React 19 web and Node.js microservices with PostgreSQL and SQL Server.","Control de accesos de estacionamiento y plataforma de trivia con su mantenimiento.":"Parking access control and a trivia platform with its admin module.","Pruebas automatizadas con Jest.":"Automated testing with Jest.","SUNASS: app móvil en Flutter (mapas, geolocalización, fotos y almacenamiento local) y web de fichas operacionales en Angular 18.":"SUNASS: Flutter mobile app (maps, geolocation, photos and local storage) and an Angular 18 web app for operational records.","Ministerio de Justicia: microfrontends en React y TypeScript para la gestión de bienes.":"Ministry of Justice: React and TypeScript microfrontends for asset management.","INDECOPI: aplicación web de gestión de sesiones en Angular 18.":"INDECOPI: Angular 18 web app for session management.","PERUPETRO y OEFA (sector Ambiente): frontends de gestión documental en Angular.":"PERUPETRO and OEFA (Environment sector): Angular document management frontends.","Además: proyectos para RENIEC, pruebas E2E con Selenium y CI/CD en GitLab.":"Also: projects for RENIEC, E2E testing with Selenium and CI/CD on GitLab.","Aplicaciones empresariales con .NET, VB y Angular.":"Business applications with .NET, VB and Angular.","Web APIs, optimización SQL y automatización con Python.":"Web APIs, SQL optimization and Python automation.","Caja Municipal de Ahorro y Crédito Ica":"Caja Municipal de Ahorro y Crédito Ica (municipal savings and credit bank)","Optimización de procedimientos críticos en SQL Server.":"Optimized critical stored procedures in SQL Server.","Automatización de procesos con C#.":"Process automation with C#.","Entidad financiera municipal peruana de ahorro y crédito.":"Peruvian municipal savings and credit institution.","Empresa textil de Chincha, fundada en 1987, dedicada a prendas de tejido de punto.":"Textile company from Chincha, founded in 1987, making knitted garments.","Empresa peruana de software a medida y agentes de IA para entidades del Estado y empresas.":"Peruvian company building custom software and AI agents for government bodies and businesses.","Empresa de soluciones tecnológicas. A través de ella presto servicios a la UTP.":"Technology solutions company. Through it I provide services to UTP.","Universidad privada peruana.":"Private Peruvian university.","Universidad Tecnológica del Perú":"Technological University of Peru","Firma financiera de Santiago de Chile dedicada a la intermediación de valores e inversiones.":"Financial firm in Santiago, Chile, focused on securities brokerage and investments.","Ministerio de Justicia y Derechos Humanos":"Ministry of Justice and Human Rights","Ministerio del Ambiente":"Ministry of the Environment","Registro Nacional de Identificación y Estado Civil (RENIEC)":"National Registry of Identification and Civil Status (RENIEC)","SUNASS en campo":"SUNASS in the field","App Flutter con mapas y fotos, y web de fichas operacionales en Angular.":"Flutter app with maps and photos, plus an Angular web app for operational records.","Bienes · MINJUS":"Assets · MINJUS","Microfrontends en React y TypeScript.":"React and TypeScript microfrontends.","Grados y Títulos · UTP":"Degrees and Titles · UTP","Next.js, NestJS, PostgreSQL y AWS.":"Next.js, NestJS, PostgreSQL and AWS.","App de Beneficios · UTP":"Benefits App · UTP","React 19 y microservicios en Node.js.":"React 19 and Node.js microservices.","Instrucciones de Pago":"Payment Instructions","Módulo de la plataforma de Vantrust en React y TypeScript.":"Module of the Vantrust platform, in React and TypeScript.","Retrato de Diego Almeyda":"Portrait of Diego Almeyda","Currículum de Diego Almeyda":"Diego Almeyda's résumé","Contacto rápido":"Quick contact","Escríbeme por WhatsApp":"Message me on WhatsApp","Envíame un correo":"Send me an email","Correo":"Email","Celular en 3D que muestra el proyecto elegido":"3D phone showing the selected project","Cambiar a tema oscuro":"Switch to dark theme","Cambiar a tema claro":"Switch to light theme","Switch to English":"Cambiar a español"};
+  const leer = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  let idioma = leer('idioma') === 'en' ? 'en' : 'es';
+  const T = window.T = es => {
+    if (idioma === 'es') return es;
+    if (EN[es]) return EN[es];
+    if (es.startsWith('Ver información de ')) return 'About ' + T(es.slice(19));
+    if (/\d{4}/.test(es) && es.length < 80) return es.replace(/\bHoy\b/g, 'Present').replace(/\bEne\b/g, 'Jan').replace(/\bAgo\b/g, 'Aug').replace(/\bDic\b/g, 'Dec');
+    return es;
+  };
+  const texto = n => {
+    if (n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) return;
+    if (n.nodeValue !== n._puesto) n._es = n.nodeValue;
+    const limpio = n._es.trim();
+    if (!limpio) return;
+    const nuevo = n._es.replace(limpio, () => T(limpio));
+    n._puesto = nuevo;
+    if (n.nodeValue !== nuevo) n.nodeValue = nuevo;
+  };
+  const atributos = el => ['aria-label', 'title', 'alt'].forEach(a => {
+    if (!el.hasAttribute(a) || el.dataset.fijo !== undefined) return;
+    el._attr = el._attr || {};
+    if (!(a in el._attr)) el._attr[a] = el.getAttribute(a);
+    el.setAttribute(a, T(el._attr[a]));
+  });
+  const traducir = raiz => {
+    if (raiz.nodeType === 3) return texto(raiz);
+    if (raiz.nodeType !== 1) return;
+    atributos(raiz);
+    raiz.querySelectorAll('*').forEach(atributos);
+    const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) texto(w.currentNode);
+  };
+
+  const bi = document.getElementById('b-idioma'), bt = document.getElementById('b-tema');
+  const rotulos = () => {
+    bi.textContent = idioma === 'es' ? 'EN' : 'ES';
+    bi.setAttribute('aria-label', idioma === 'es' ? 'Switch to English' : 'Cambiar a español');
+    const oscuro = document.documentElement.classList.contains('oscuro');
+    const r = T(oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
+    bt.setAttribute('aria-label', r); bt.title = r;
+  };
+  const aplicar = () => {
+    document.documentElement.lang = idioma;
+    document.title = 'Diego Almeyda — Full Stack Developer ' + (idioma === 'es' ? 'y' : 'and') + ' QA Automation';
+    traducir(document.body); rotulos();
+    dispatchEvent(new Event('idioma'));
+  };
+  bi.onclick = () => { idioma = idioma === 'es' ? 'en' : 'es'; guardar('idioma', idioma); aplicar(); };
+  bt.onclick = () => { const o = document.documentElement.classList.toggle('oscuro'); guardar('tema', o ? 'oscuro' : 'claro'); rotulos(); };
+  new MutationObserver(ms => ms.forEach(m => m.type === 'characterData' ? texto(m.target) : m.addedNodes.forEach(traducir)))
+    .observe(document.body, { subtree: true, childList: true, characterData: true });
+  aplicar();
+})();
+</script>
+</body>
+</html>
