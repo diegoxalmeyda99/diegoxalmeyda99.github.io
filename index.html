@@ -252,6 +252,22 @@
   .tecno li::after { content:'•'; margin:0 22px; opacity:.45; }
   html.oscuro .tecno { background:#26282e; color:#b4b7be; }
   @media (prefers-reduced-motion:reduce) { .tecno div { transform:none !important; flex-wrap:wrap; width:auto; justify-content:center; row-gap:6px; } .tecno ul { flex-wrap:wrap; justify-content:center; row-gap:6px; } .tecno ul[aria-hidden] { display:none; } }
+  .con-dedo, .sin-visor { display:none; }
+  @media (hover:none) { .con-mouse { display:none; } .con-dedo { display:inline; } }
+  #visor.compacto { height:fit-content; }
+  #visor.compacto iframe { display:none; }
+  #visor.compacto .sin-visor { display:block; margin:0; padding:0 22px 22px; }
+  @media (max-width:800px) {
+    section { padding-top:70px; padding-bottom:70px; }
+    #contacto { padding-bottom:130px; }
+    .portada > nav a { padding-top:10px; padding-bottom:10px; }
+    .abrir.visible { transform:scale(.72); top:10px; right:10px; }
+    .abrir.visible.escondido:not([aria-expanded=true]) { transform:scale(0); }
+    .flotantes { flex-direction:row; right:auto; left:50%; bottom:calc(12px + env(safe-area-inset-bottom)); translate:-50% 0; transition:translate .35s; }
+    .flotantes.escondido { translate:-50% 160%; }
+    dialog:not(#visor) { max-height:88vh; padding:26px 22px; }
+    dialog .acciones { position:sticky; bottom:-26px; background:inherit; padding:12px 0; }
+  }
 </style>
 </head>
 <body>
@@ -298,7 +314,7 @@
 
 <section id="experiencia" style="padding-top:0">
   <h2 class="aparece">Experiencia</h2>
-  <p class="aparece" style="margin:-20px 0 30px">Pasa el mouse o toca un bloque para ver el detalle completo.</p>
+  <p class="aparece" style="margin:-20px 0 30px"><span class="con-mouse">Pasa el mouse o toca un bloque para ver el detalle completo.</span><span class="con-dedo">Toca un bloque para ver el detalle completo.</span></p>
   <div id="trabajos"></div>
 </section>
 <div class="flota" id="flota" aria-hidden="true"></div>
@@ -742,6 +758,7 @@ render.setAnimationLoop(t => {
 </script>
 <dialog id="visor" aria-labelledby="visor-titulo">
   <header><h3 id="visor-titulo">Mi CV</h3><div><a class="boton" href="cv.pdf" download="CV-Diego-Almeyda.pdf">Descargar PDF</a><a class="cerrar" href="cv.pdf" target="_blank" rel="noopener">Abrir aparte</a><form method="dialog"><button class="cerrar">Cerrar</button></form></div></header>
+  <p class="sin-visor">Toca Descargar o Abrir aparte para ver el PDF.</p>
   <iframe title="Currículum de Diego Almeyda"></iframe>
 </dialog>
 <script>
@@ -749,7 +766,10 @@ render.setAnimationLoop(t => {
   const visor = document.getElementById('visor'), marco = visor.querySelector('iframe');
   document.querySelectorAll('[data-cv]').forEach(b => b.addEventListener('click', () => {
     const en = document.documentElement.lang === 'en', pdf = en ? 'cv-en.pdf' : 'cv.pdf';
-    if (marco.getAttribute('src') !== pdf) marco.src = pdf;
+    // Android no muestra PDF dentro de la pagina y iPhone solo la primera hoja
+    const sinVisor = navigator.pdfViewerEnabled === false || /iPhone|iPad|Android/.test(navigator.userAgent);
+    visor.classList.toggle('compacto', sinVisor);
+    if (!sinVisor && marco.getAttribute('src') !== pdf) marco.src = pdf;
     const [baja, aparte] = visor.querySelectorAll('a');
     baja.href = aparte.href = pdf; baja.download = en ? 'Resume-Diego-Almeyda.pdf' : 'CV-Diego-Almeyda.pdf';
     document.getElementById('panel').classList.remove('abierto');
@@ -771,6 +791,7 @@ render.setAnimationLoop(t => {
 <script>
 (() => {
   const EN = {"Sobre mí":"About me","Experiencia":"Experience","Proyectos":"Projects","Contacto":"Contact","Mi CV":"My CV","Menú":"Menu","Cerrar":"Close","Ubicado en":"Based in","Lima, Perú":"Lima, Peru","Construyo aplicaciones web y móviles, y me aseguro de que funcionen. Desarrollo y calidad en una misma persona.":"I build web and mobile apps, and I make sure they work. Development and quality in one person.","Ingeniero de Sistemas con 4 años desarrollando con Angular, React, NestJS y Flutter, y 2 años enfocado en automatización de pruebas. Español nativo, inglés C1.":"Systems Engineer with 4 years building with Angular, React, NestJS and Flutter, and 2 years focused on test automation. Native Spanish, C1 English.","Empresas donde he trabajado":"Companies I have worked for","Haz clic en una empresa para saber más.":"Click a company to learn more.","Perú":"Peru","Clientes para los que he trabajado":"Clients I have worked for","Ir a su página web ↗":"Visit website ↗","Proyectos en 3D":"3D Projects","Arrastra el celular para girarlo. Elige un proyecto para verlo en la pantalla.":"Drag the phone to rotate it. Pick a project to see it on screen.","Conferencias y eventos":"Conferences and events","Conferencia Platzi":"Platzi Conference","Habilidades":"Skills","Formación":"Education","Bachiller en Ingeniería de Sistemas e Informática, Universidad Nacional San Luis Gonzaga (2017–2022).":"B.Sc. in Systems and Computer Engineering, Universidad Nacional San Luis Gonzaga (2017–2022).","Especialización en SQL Server Avanzado (DMC), Scrum Foundation Professional y Oracle Certified Foundations Associate.":"Advanced SQL Server specialization (DMC), Scrum Foundation Professional and Oracle Certified Foundations Associate.","Trabajemos juntos":"Let's work together","Ver mi CV":"View my CV","Descargar PDF":"Download PDF","Abrir aparte":"Open in new tab","Vantrust Capital · Chile (remoto)":"Vantrust Capital · Chile (remote)","BTG Enterprise Solutions · Cliente: UTP (híbrido)":"BTG Enterprise Solutions · Client: UTP (hybrid)","CloudComputing · Perú (remoto)":"CloudComputing · Peru (remote)","Módulo de Instrucciones de Pago con React y TypeScript.":"Payment Instructions module built with React and TypeScript.","Pruebas funcionales y de regresión; validación de APIs con Postman y SQL Server.":"Functional and regression testing; API validation with Postman and SQL Server.","Grados y Títulos: panel en Next.js y servicios en NestJS con PostgreSQL y AWS (S3 y SQS).":"Degrees and Titles: Next.js dashboard and NestJS services with PostgreSQL and AWS (S3 and SQS).","App de Beneficios: web en React 19 y microservicios en Node.js con PostgreSQL y SQL Server.":"Benefits App: React 19 web and Node.js microservices with PostgreSQL and SQL Server.","Control de accesos de estacionamiento y plataforma de trivia con su mantenimiento.":"Parking access control and a trivia platform with its admin module.","Pruebas automatizadas con Jest.":"Automated testing with Jest.","SUNASS: app móvil en Flutter (mapas, geolocalización, fotos y almacenamiento local) y web de fichas operacionales en Angular 18.":"SUNASS: Flutter mobile app (maps, geolocation, photos and local storage) and an Angular 18 web app for operational records.","Ministerio de Justicia: microfrontends en React y TypeScript para la gestión de bienes.":"Ministry of Justice: React and TypeScript microfrontends for asset management.","INDECOPI: aplicación web de gestión de sesiones en Angular 18.":"INDECOPI: Angular 18 web app for session management.","PERUPETRO y OEFA (sector Ambiente): frontends de gestión documental en Angular.":"PERUPETRO and OEFA (Environment sector): Angular document management frontends.","Además: proyectos para RENIEC, pruebas E2E con Selenium y CI/CD en GitLab.":"Also: projects for RENIEC, E2E testing with Selenium and CI/CD on GitLab.","Aplicaciones empresariales con .NET, VB y Angular.":"Business applications with .NET, VB and Angular.","Web APIs, optimización SQL y automatización con Python.":"Web APIs, SQL optimization and Python automation.","Caja Municipal de Ahorro y Crédito Ica":"Caja Municipal de Ahorro y Crédito Ica (municipal savings and credit bank)","Optimización de procedimientos críticos en SQL Server.":"Optimized critical stored procedures in SQL Server.","Automatización de procesos con C#.":"Process automation with C#.","Entidad financiera municipal peruana de ahorro y crédito.":"Peruvian municipal savings and credit institution.","Empresa textil de Chincha, fundada en 1987, dedicada a prendas de tejido de punto.":"Textile company from Chincha, founded in 1987, making knitted garments.","Empresa peruana de software a medida y agentes de IA para entidades del Estado y empresas.":"Peruvian company building custom software and AI agents for government bodies and businesses.","Empresa de soluciones tecnológicas. A través de ella presto servicios a la UTP.":"Technology solutions company. Through it I provide services to UTP.","Universidad privada peruana.":"Private Peruvian university.","Universidad Tecnológica del Perú":"Technological University of Peru","Firma financiera de Santiago de Chile dedicada a la intermediación de valores e inversiones.":"Financial firm in Santiago, Chile, focused on securities brokerage and investments.","Ministerio de Justicia y Derechos Humanos":"Ministry of Justice and Human Rights","Ministerio del Ambiente":"Ministry of the Environment","Registro Nacional de Identificación y Estado Civil (RENIEC)":"National Registry of Identification and Civil Status (RENIEC)","SUNASS en campo":"SUNASS in the field","App Flutter con mapas y fotos, y web de fichas operacionales en Angular.":"Flutter app with maps and photos, plus an Angular web app for operational records.","Bienes · MINJUS":"Assets · MINJUS","Microfrontends en React y TypeScript.":"React and TypeScript microfrontends.","Grados y Títulos · UTP":"Degrees and Titles · UTP","Next.js, NestJS, PostgreSQL y AWS.":"Next.js, NestJS, PostgreSQL and AWS.","App de Beneficios · UTP":"Benefits App · UTP","React 19 y microservicios en Node.js.":"React 19 and Node.js microservices.","Instrucciones de Pago":"Payment Instructions","Módulo de la plataforma de Vantrust en React y TypeScript.":"Module of the Vantrust platform, in React and TypeScript.","Retrato de Diego Almeyda":"Portrait of Diego Almeyda","Currículum de Diego Almeyda":"Diego Almeyda's résumé","Contacto rápido":"Quick contact","Escríbeme por WhatsApp":"Message me on WhatsApp","Envíame un correo":"Send me an email","Correo":"Email","Celular en 3D que muestra el proyecto elegido":"3D phone showing the selected project","Cambiar a tema oscuro":"Switch to dark theme","Cambiar a tema claro":"Switch to light theme","Switch to English":"Cambiar a español"};
+  Object.assign(EN, {"Toca un bloque para ver el detalle completo.":"Tap a block to see the full detail.","Toca Descargar o Abrir aparte para ver el PDF.":"Tap Download or Open separately to view the PDF."});
   Object.assign(EN, {"App móvil en Flutter para trabajo en campo (mapas, geolocalización, fotos y almacenamiento local) y web de fichas operacionales.":"Flutter mobile app for field work (maps, geolocation, photos and local storage) and a web app for operational records.","Ministerio de Justicia":"Ministry of Justice","Microfrontends para la gestión de bienes: registro, recepción y administración.":"Microfrontends for asset management: registration, intake and administration.","Aplicación web de gestión de sesiones.":"Web app for session management.","PERUPETRO y OEFA":"PERUPETRO and OEFA","Frontends de gestión documental.":"Document management frontends.","Calidad y despliegue":"Quality and delivery","Pruebas end-to-end y unitarias, pipelines CI/CD y SDKs generados a partir de OpenAPI.":"End-to-end and unit testing, CI/CD pipelines and SDKs generated from OpenAPI."});
   Object.assign(EN, {"Especialización en SQL Server Avanzado":"Advanced SQL Server Specialization","SQL Server, nivel intermedio":"SQL Server, intermediate level","JavaScript Avanzado; introducción a Vue.js y React.js":"Advanced JavaScript; introduction to Vue.js and React.js","Power BI: empieza desde cero":"Power BI: start from scratch","Introducción a SQL y bases de datos relacionales":"Introduction to SQL and relational databases","Introducción a la Seguridad Cibernética":"Introduction to Cybersecurity","Colegio de Ingenieros del Perú":"Peruvian College of Engineers","Conferencia magistral “Construyendo un futuro seguro en los servicios de Cloud Computing”":"Keynote “Building a secure future in Cloud Computing services”","DMC · Perú":"DMC · Peru","Certificaciones y cursos":"Certifications and courses","Participación en Platzi Conf · Colombia":"Attended Platzi Conf · Colombia"});
   Object.assign(EN, {"Grados y Títulos":"Degrees and Titles","Panel administrativo y servicios para las solicitudes de titulación y sustentación (tesis y suficiencia profesional): flujo de estados, correos automáticos a los participantes, anulación por plazo vencido y descarga de oficios para SUNEDU.":"Admin dashboard and services for degree and thesis-defense requests: status workflow, automated emails to participants, expiry-based cancellation and downloadable SUNEDU letters.","App de Beneficios":"Benefits App","Gestión de retos, requisitos y segmentos de beneficios, con un motor de segmentación que valida los requisitos de forma dinámica.":"Management of challenges, requirements and benefit segments, with a segmentation engine that validates requirements dynamically.","Trivia":"Trivia","Aplicación de trivia para alumnos y su módulo de mantenimiento: preguntas, audiencias, resultados, usuarios, roles y permisos.":"Trivia app for students and its admin module: questions, audiences, results, users, roles and permissions.","Accesos de estacionamiento":"Parking access","Cambios en el módulo de oficinas y colaboradores del control de accesos.":"Changes to the offices and staff module of the access control system.","Ministerio del Estado peruano a cargo de la política de justicia y derechos humanos.":"Peruvian government ministry in charge of justice and human rights policy.","Microfrontends en React y TypeScript para la gestión de bienes.":"React and TypeScript microfrontends for asset management.","Organismo regulador de los servicios de agua potable y saneamiento del Perú.":"Peru’s regulator for drinking water and sanitation services.","App móvil en Flutter y web de fichas operacionales en Angular 18.":"Flutter mobile app and an Angular 18 web app for operational records.","Entidad que protege la libre competencia, los derechos del consumidor y la propiedad intelectual.":"Agency that protects fair competition, consumer rights and intellectual property.","Aplicación web de gestión de sesiones en Angular 18.":"Angular 18 web app for session management.","Empresa estatal que promueve y supervisa los contratos de exploración y explotación de hidrocarburos.":"State company that promotes and oversees oil and gas exploration and production contracts.","Frontend de gestión documental en Angular.":"Angular document management frontend.","Ministerio rector de la política ambiental del Perú.":"Ministry that leads Peru’s environmental policy.","Frontend de gestión documental en Angular para el OEFA, organismo del sector Ambiente.":"Angular document management frontend for OEFA, an agency of the Environment sector.","Organismo que identifica a los peruanos, emite el DNI y registra los hechos vitales.":"Agency that identifies Peruvian citizens, issues national ID cards and keeps civil records.","Participación en proyectos para la entidad.":"Took part in projects for this agency.","Mi trabajo como Full Stack":"My work as a Full Stack Developer","Mi trabajo":"My work","Front End Developer · Ene — Oct 2025":"Front End Developer · Jan — Oct 2025"});
@@ -868,6 +889,22 @@ render.setAnimationLoop(t => {
     requestAnimationFrame(paso);
   };
   requestAnimationFrame(paso);
+})();
+</script>
+<script>
+(() => {
+  // En el celular los botones se apartan al bajar para no tapar el texto
+  const barra = document.querySelector('.flotantes'), menu = document.querySelector('.abrir');
+  let previo = scrollY, espera;
+  addEventListener('scroll', () => {
+    const d = scrollY - previo; previo = scrollY;
+    if (Math.abs(d) < 2) return;
+    const abajo = d > 0 && scrollY + innerHeight < document.documentElement.scrollHeight - 80;
+    barra.classList.toggle('escondido', abajo);
+    menu.classList.toggle('escondido', d > 0);
+    clearTimeout(espera);
+    espera = setTimeout(() => barra.classList.remove('escondido'), 900);
+  }, { passive: true });
 })();
 </script>
 </body>
