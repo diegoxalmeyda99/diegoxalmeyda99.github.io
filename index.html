@@ -523,12 +523,31 @@ addEventListener('scroll', () => {
   const falta = document.documentElement.scrollHeight - innerHeight - scrollY;
   curva.style.height = Math.min(14, falta / innerHeight * 28) + 'vh';
 }, { passive: true });
+// Inclinacion del celular: el nombre cae hacia el lado inclinado
+let inclina = 0, angulo = 0, giro = 0;
+const alInclinar = e => {
+  const vista = screen.orientation ? screen.orientation.angle : 0;
+  const g = vista === 90 ? e.beta : vista === 270 ? -e.beta : e.gamma;
+  if (g !== null) inclina = Math.max(-35, Math.min(35, g));
+};
+const sensor = () => addEventListener('deviceorientation', alInclinar);
+if (window.DeviceOrientationEvent) {
+  if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+    // iPhone solo da el permiso despues de un toque
+    addEventListener('click', () => DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') sensor(); }).catch(() => {}), { once: true, capture: true });
+  } else sensor();
+}
 const mover = () => {
   if (quietud.matches) return;
   const mitad = cinta.scrollWidth / 2;
-  x += sentido * (1.4 + impulso); impulso *= 0.92;
+  const lado = Math.abs(inclina) > 5 ? Math.sign(inclina) : 0;
+  if (lado) sentido = lado;
+  x += sentido * (1.4 + impulso + (lado ? Math.abs(inclina) * 0.25 : 0)); impulso *= 0.92;
+  // resorte con rebote, como si cayera por su peso
+  giro = (giro + ((lado ? inclina * 0.3 : 0) - angulo) * 0.06) * 0.86; angulo += giro;
   if (x <= -mitad) x += mitad; if (x > 0) x -= mitad;
-  cinta.style.transform = 'translateX(' + x + 'px)';
+  cinta.style.transformOrigin = (innerWidth / 2 - x) + 'px 50%';
+  cinta.style.transform = 'translate(' + x + 'px,' + (-Math.abs(angulo) * 3) + 'px) rotate(' + angulo + 'deg)';
   requestAnimationFrame(mover);
 };
 mover();
